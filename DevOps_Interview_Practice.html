@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>DevOps Interview Practice</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0f1117;--bg2:#181c27;--bg3:#1e2335;--bg4:#252a3d;
+  --border:#2e3450;--border2:#3a4168;
+  --text:#e8eaf6;--text2:#9ba3c4;--text3:#6b7499;
+  --accent:#6c8fff;--accent2:#4f6ef7;--accent-glow:rgba(108,143,255,0.15);
+  --green:#4ade80;--green-bg:rgba(74,222,128,0.1);--green-border:rgba(74,222,128,0.3);
+  --red:#f87171;--red-bg:rgba(248,113,113,0.1);--red-border:rgba(248,113,113,0.3);
+  --amber:#fbbf24;--amber-bg:rgba(251,191,36,0.1);--amber-border:rgba(251,191,36,0.3);
+  --purple:#a78bfa;--purple-bg:rgba(167,139,250,0.1);
+  --radius:12px;--radius-sm:8px;
+}
+body{font-family:'Inter',system-ui,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;line-height:1.6}
+a{color:var(--accent);text-decoration:none}
+
+/* Layout */
+.app{display:flex;height:100vh;overflow:hidden}
+.sidebar{width:240px;flex-shrink:0;background:var(--bg2);border-right:1px solid var(--border);display:flex;flex-direction:column;padding:0;overflow-y:auto}
+.main{flex:1;overflow-y:auto;display:flex;flex-direction:column}
+
+/* Sidebar */
+.sidebar-header{padding:20px 16px 12px;border-bottom:1px solid var(--border)}
+.logo{font-size:15px;font-weight:700;color:var(--text);letter-spacing:-0.3px;display:flex;align-items:center;gap:8px}
+.logo-dot{width:8px;height:8px;border-radius:50%;background:var(--accent)}
+.sidebar-label{font-size:11px;font-weight:600;color:var(--text3);letter-spacing:0.8px;text-transform:uppercase;padding:16px 16px 6px}
+.topic-btn{width:100%;text-align:left;background:none;border:none;cursor:pointer;padding:8px 16px;color:var(--text2);font-size:13.5px;border-radius:0;transition:all 0.15s;display:flex;align-items:center;justify-content:space-between}
+.topic-btn:hover{background:var(--bg3);color:var(--text)}
+.topic-btn.active{background:var(--accent-glow);color:var(--accent);border-right:2px solid var(--accent)}
+.topic-count{font-size:11px;background:var(--bg4);padding:1px 7px;border-radius:20px;color:var(--text3)}
+.topic-btn.active .topic-count{background:rgba(108,143,255,0.2);color:var(--accent)}
+.sidebar-progress{padding:16px;border-top:1px solid var(--border);margin-top:auto}
+.prog-label{font-size:12px;color:var(--text3);margin-bottom:6px}
+.prog-bar{height:4px;background:var(--bg4);border-radius:2px;overflow:hidden}
+.prog-fill{height:100%;background:var(--accent);transition:width 0.4s ease;border-radius:2px}
+.prog-stat{font-size:12px;color:var(--text2);margin-top:6px}
+
+/* Top bar */
+.topbar{padding:16px 28px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:12px;background:var(--bg2);flex-shrink:0}
+.topbar h1{font-size:16px;font-weight:600;flex:1}
+.search-wrap{position:relative;flex:1;max-width:320px}
+.search-wrap input{width:100%;background:var(--bg3);border:1px solid var(--border);color:var(--text);padding:8px 12px 8px 34px;border-radius:var(--radius-sm);font-size:13px;outline:none;transition:border 0.15s}
+.search-wrap input:focus{border-color:var(--accent)}
+.search-wrap input::placeholder{color:var(--text3)}
+.search-icon{position:absolute;left:10px;top:50%;transform:translateY(-50%);color:var(--text3);font-size:14px}
+.view-toggle{display:flex;gap:4px;background:var(--bg3);padding:3px;border-radius:var(--radius-sm)}
+.view-btn{padding:5px 12px;border:none;background:none;color:var(--text2);cursor:pointer;border-radius:6px;font-size:12px;font-weight:500;transition:all 0.15s}
+.view-btn.active{background:var(--bg4);color:var(--text)}
+
+/* Content area */
+.content{padding:24px 28px;flex:1}
+.questions-grid{display:flex;flex-direction:column;gap:12px}
+
+/* Question card */
+.q-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;transition:border 0.2s}
+.q-card:hover{border-color:var(--border2)}
+.q-header{padding:16px 20px;cursor:pointer;display:flex;align-items:flex-start;gap:12px}
+.q-num{font-size:11px;font-weight:700;color:var(--accent);background:var(--accent-glow);padding:2px 8px;border-radius:20px;white-space:nowrap;margin-top:1px;flex-shrink:0}
+.q-text{font-size:14.5px;font-weight:500;flex:1}
+.q-status{flex-shrink:0;width:20px;height:20px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;margin-left:8px}
+.q-status.correct{background:var(--green-bg);color:var(--green)}
+.q-status.wrong{background:var(--red-bg);color:var(--red)}
+.q-status.pending{background:var(--bg4);color:var(--text3)}
+.q-chevron{color:var(--text3);font-size:12px;margin-left:4px;transition:transform 0.2s;flex-shrink:0}
+.q-card.open .q-chevron{transform:rotate(180deg)}
+
+/* Answer section */
+.q-body{display:none;border-top:1px solid var(--border)}
+.q-card.open .q-body{display:block}
+.model-answer{padding:16px 20px;background:var(--bg3);font-size:13px;color:var(--text2);line-height:1.7;display:none}
+.model-answer.visible{display:block}
+.model-answer-label{font-size:11px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:0.7px;margin-bottom:8px}
+.answer-input-area{padding:16px 20px}
+.answer-input-area textarea{width:100%;background:var(--bg3);border:1px solid var(--border);color:var(--text);padding:12px;border-radius:var(--radius-sm);font-size:13px;resize:vertical;min-height:90px;font-family:inherit;outline:none;transition:border 0.15s;line-height:1.6}
+.answer-input-area textarea:focus{border-color:var(--accent)}
+.answer-input-area textarea::placeholder{color:var(--text3)}
+.btn-row{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.btn{padding:7px 16px;border-radius:var(--radius-sm);font-size:13px;font-weight:500;cursor:pointer;border:1px solid transparent;transition:all 0.15s}
+.btn-primary{background:var(--accent2);color:#fff;border-color:var(--accent2)}
+.btn-primary:hover{background:#3d5de8}
+.btn-secondary{background:var(--bg4);color:var(--text2);border-color:var(--border)}
+.btn-secondary:hover{color:var(--text);border-color:var(--border2)}
+.btn-ghost{background:none;color:var(--text3);border-color:var(--border)}
+.btn-ghost:hover{color:var(--purple);border-color:var(--purple)}
+
+/* Feedback */
+.feedback-box{margin:0 20px 16px;padding:14px 16px;border-radius:var(--radius-sm);font-size:13px;line-height:1.7;display:none}
+.feedback-box.visible{display:block}
+.feedback-box.correct{background:var(--green-bg);border:1px solid var(--green-border);color:var(--green)}
+.feedback-box.partial{background:var(--amber-bg);border:1px solid var(--amber-border);color:var(--amber)}
+.feedback-box.wrong{background:var(--red-bg);border:1px solid var(--red-border);color:var(--red)}
+.feedback-header{font-weight:600;margin-bottom:4px;display:flex;align-items:center;gap:6px}
+.feedback-text{color:var(--text2);margin-top:6px}
+.score-badge{font-size:18px;font-weight:700;float:right}
+
+/* Learn more */
+.learn-box{margin:0 20px 16px;padding:16px;border:1px solid var(--border);border-radius:var(--radius-sm);display:none;background:var(--bg3)}
+.learn-box.visible{display:block}
+.learn-box-header{font-size:12px;font-weight:600;color:var(--purple);text-transform:uppercase;letter-spacing:0.7px;margin-bottom:10px;display:flex;align-items:center;gap:6px}
+.learn-content{font-size:13px;color:var(--text2);line-height:1.8;white-space:pre-wrap}
+.learn-loading{color:var(--text3);font-size:13px;display:flex;align-items:center;gap:8px}
+.dot-pulse{display:flex;gap:4px}
+.dot-pulse span{width:5px;height:5px;border-radius:50%;background:var(--accent);animation:pulse 1.2s infinite}
+.dot-pulse span:nth-child(2){animation-delay:0.2s}
+.dot-pulse span:nth-child(3){animation-delay:0.4s}
+@keyframes pulse{0%,80%,100%{opacity:0.2}40%{opacity:1}}
+
+/* Search results overlay */
+.search-results{position:absolute;top:calc(100% + 6px);left:0;right:0;background:var(--bg2);border:1px solid var(--border2);border-radius:var(--radius-sm);z-index:100;max-height:360px;overflow-y:auto;box-shadow:0 8px 32px rgba(0,0,0,0.4)}
+.search-result-item{padding:10px 14px;cursor:pointer;border-bottom:1px solid var(--border);transition:background 0.1s}
+.search-result-item:last-child{border-bottom:none}
+.search-result-item:hover{background:var(--bg3)}
+.sri-topic{font-size:11px;color:var(--accent);font-weight:600;margin-bottom:2px}
+.sri-q{font-size:13px;color:var(--text)}
+.no-results{padding:16px;text-align:center;color:var(--text3);font-size:13px}
+
+/* Empty/loading */
+.empty-state{text-align:center;padding:60px 20px;color:var(--text3)}
+.empty-state svg{margin-bottom:12px;opacity:0.4}
+
+/* Spinner */
+.spinner{display:inline-block;width:14px;height:14px;border:2px solid var(--border2);border-top-color:var(--accent);border-radius:50%;animation:spin 0.7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* Stats bar */
+.stats-bar{display:flex;gap:16px;padding:12px 28px;border-bottom:1px solid var(--border);background:var(--bg2);font-size:12px;color:var(--text3);flex-shrink:0}
+.stat-item{display:flex;align-items:center;gap:5px}
+.stat-dot{width:6px;height:6px;border-radius:50%}
+.stat-dot.green{background:var(--green)}
+.stat-dot.red{background:var(--red)}
+.stat-dot.gray{background:var(--text3)}
+
+/* Mark in search */
+mark{background:rgba(108,143,255,0.25);color:var(--accent);border-radius:2px;padding:0 1px}
+
+/* Scrollbar */
+::-webkit-scrollbar{width:5px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:4px}
+
+@media(max-width:700px){
+  .sidebar{width:200px}
+  .content{padding:16px}
+  .topbar{padding:12px 16px}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <div class="logo"><span class="logo-dot"></span>DevOps Prep</div>
+    </div>
+    <div class="sidebar-label">Topics</div>
+    <div id="topicList"></div>
+    <div class="sidebar-progress">
+      <div class="prog-label">Overall progress</div>
+      <div class="prog-bar"><div class="prog-fill" id="progFill" style="width:0%"></div></div>
+      <div class="prog-stat" id="progStat">0 answered</div>
+    </div>
+  </aside>
+  <div class="main">
+    <div class="topbar">
+      <h1 id="topicTitle">All Topics</h1>
+      <div class="search-wrap" id="searchWrap">
+        <span class="search-icon">🔍</span>
+        <input type="text" id="searchInput" placeholder="Search questions..." autocomplete="off"/>
+        <div class="search-results" id="searchResults" style="display:none"></div>
+      </div>
+    </div>
+    <div class="stats-bar">
+      <div class="stat-item"><div class="stat-dot green"></div><span id="statCorrect">0 correct</span></div>
+      <div class="stat-item"><div class="stat-dot red"></div><span id="statWrong">0 wrong</span></div>
+      <div class="stat-item"><div class="stat-dot gray"></div><span id="statPending">0 remaining</span></div>
+    </div>
+    <div class="content">
+      <div class="questions-grid" id="questionsList"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const QUESTIONS_DATA = {"Azure":[{"q":"Types of instances offerd by azure","a":"General Purpose: These VMs are like all-rounders. They\u2019re good for everyday tasks, like running websites or small databases, because they have a balanced amount of CPU power and memory.\nCompute Optimized: These VMs are designed for tasks that need a lot of processing power, like handling heavy computations or running complex applications. They have more CPU power compared to memory.\nMemory Optimized: These VMs are built to handle lots of data at once, making them great for applications that need a lot of memory, like big databases or applications that work with large amounts of data."},{"q":"How do you setup azure VM?","a":"To set up an Azure VM: \n\n1. **Create the VM**: Use the Azure portal to select the VM size, operating system, and configuration settings. \n2. **Configure Network and Security**: Set up network options, firewalls, and security groups to control access. \n3. **Deploy and Connect**: Start the VM and connect to it via Remote Desktop (for Windows) or SSH (for Linux) to manage and use it. \n\nThis process provisions a virtual machine on Azure, tailored to your needs and accessible for further configuration."},{"q":"Diffrence between scaleset and availability set?","a":"Availability Set ensures your VMs stay up and running during hardware failures by spreading them across different servers. Scale Set automatically adjusts the number of VMs based on current demand, like adding more workers when things get busy. While Availability Set focuses on reliability, Scale Set focuses on flexibility and scaling."},{"q":"What are iaas, paas, saas?","a":"IaaS (Infrastructure as a Service) provides basic computing resources like virtual machines and storage, letting you build and manage your own software. PaaS (Platform as a Service) offers a ready-made environment to develop, run, and manage applications without worrying about the underlying infrastructure. SaaS (Software as a Service) delivers fully functional applications over the internet that you can use directly, like email or office software, without managing anything behind the scenes."},{"q":"What is Public private and hybrid cloud?","a":"Public Cloud is like renting space on a shared server, where multiple users use the same resources over the internet. Private Cloud is like having your own dedicated server that only you and your organization use. Hybrid Cloud combines both, allowing you to use both public and private clouds to get the best of both worlds, like having a shared workspace and a private office."},{"q":"How to do we perform connectivity in between Vm if they are in different subscription.","a":"To connect VMs in different Azure subscriptions, you can set up a Virtual Network Peering or use a VPN Gateway. Virtual Network Peering links networks directly, while a VPN Gateway creates a secure connection over the internet. Both methods allow VMs to communicate across subscriptions as if they were on the same network."},{"q":"why you are using application gateway as entrypoint?","a":"Using an Application Gateway as an entry point helps manage and direct web traffic efficiently. It acts like a traffic manager, balancing loads across multiple servers and providing security features such as SSL termination. This ensures your website or app runs smoothly and securely by handling incoming traffic before it reaches your servers."},{"q":"what is loadbalancers and its lb rule.","a":"A Load Balancer distributes incoming traffic across multiple servers to ensure no single server gets overwhelmed. LB Rules (Load Balancer Rules) define how this traffic should be distributed, such as directing requests to different servers based on factors like their availability or workload. This setup helps keep your application running efficiently and reliably."},{"q":"/16 and /28 which will have more usable ip","a":"A /16 subnet has more usable IP addresses than a /28 subnet. Specifically, a /16 subnet provides around 65,000 addresses, while a /28 subnet offers only 16 addresses. So, /16 is much larger and can accommodate many more devices or servers."},{"q":"What is address prifixes.","a":"Address Prefixes are like specific ranges of IP addresses assigned to a network. They define which IP addresses are included within that range, helping to organize and manage network traffic. Think of it as setting boundaries on a map to define which areas are covered by a particular network."},{"q":"what is access control (IAM) in azure.","a":"Access Control (IAM) in Azure is a way to manage who can do what within your Azure environment. It allows you to assign roles to users, groups, or applications, giving them specific permissions. This ensures that only authorized individuals can access or modify resources, enhancing security and management."},{"q":"What are the different types of Storage in Azure.","a":"Azure offers different types of storage: Blob Storage for storing large amounts of unstructured data like images and videos, File Storage for fully managed file shares accessible via SMB protocol, Queue Storage for managing messaging between application components, and Table Storage for storing structured data in a NoSQL format. Each type serves different data storage needs."},{"q":"Explain Managed identity and service connection and principal","a":"Managed Identity is a feature that automatically manages the credentials needed to authenticate in Azure services, removing the need for hard-coded credentials. Service Principal is an identity created for an application, allowing it to access specific Azure resources securely. Service Connection is used in Azure DevOps to link the platform to Azure services, enabling pipelines to deploy and manage resources securely."},{"q":"what are the methods to create VM ?","a":"You can create a VM in Azure using several methods: Azure Portal, which is a web-based interface for manual setup; Azure CLI, a command-line tool for scripting and automation; and ARM Templates, which are JSON files used to define and deploy infrastructure as code. These methods provide flexibility in how you set up and manage your VMs."},{"q":"How can you control traffic on VM ?","a":"You can control traffic to a VM using Network Security Groups (NSGs) to allow or deny specific traffic based on rules, Application Gateway to manage web traffic and provide security features, and Load Balancers to distribute incoming traffic evenly across multiple VMs, ensuring efficient and secure access."},{"q":"How many type of different storages are there in azure ?","a":"Azure provides several types of storage: Blob Storage for large unstructured data like images and backups, File Storage for managed file shares accessible via SMB, Queue Storage for messaging between application components, Table Storage for NoSQL data storage, and Disk Storage for virtual machine disks. Each type is designed for different storage needs."},{"q":"Is it possible to increase the disk size after deploying VM if yes how can you do it without effecting its running .","a":"Yes, you can increase the disk size of a VM after deployment without affecting its operation. In the Azure Portal, navigate to the VM's disk settings, select the disk you want to resize, and adjust the size. After saving the changes, expand the disk within the VM's operating system to use the new space. This process does not require shutting down the VM."},{"q":"If you want to login VM without sharing username and password , how you will do that ?","a":"To log in to a VM without sharing a username and password, you can use SSH keys for Linux VMs or Azure AD authentication for Windows VMs. SSH keys provide a secure method by using public and private key pairs, while Azure AD authentication allows logging in with your Azure Active Directory credentials, enhancing security by avoiding password sharing."},{"q":"How can we connect On Prim VM and Virtual VM","a":"To connect an on-premises VM to an Azure VM, you can use a VPN Gateway to establish a secure site-to-site VPN connection, or Azure ExpressRoute for a private, high-speed connection. These methods enable seamless communication between your on-premises network and Azure VMs as if they were on the same local network."},{"q":"Suppose we have created a VM , and i want to send some script files in those VM , how can i do this ?","a":"You can transfer script files to a VM by using Secure Copy (SCP) for Linux VMs, Remote Desktop Protocol (RDP) for Windows VMs to manually copy files, or Azure Blob Storage, where you upload files to storage and download them from the VM. Each method ensures your scripts reach the VM securely and efficiently."},{"q":"Define Fault domain and Update domain.","a":"Fault Domains are physical separations within a data center that protect VMs from hardware failures, like ensuring your servers are spread across different racks. Update Domains ensure that VMs are updated or patched in a staged manner, so not all VMs are updated at once, minimizing downtime. Together, they enhance the reliability and availability of your services."},{"q":"What is bastion ?","a":"Azure Bastion is a service that lets you securely connect to your VMs without exposing them directly to the internet. It provides a secure, browser-based remote access through the Azure Portal, so you don\u2019t need to use public IPs or manage inbound ports. This improves security by preventing direct access while still allowing remote management."},{"q":"Can we replace bastion with firwall ?","a":"No, a Bastion and a Firewall serve different purposes. Bastion provides secure, controlled access to VMs without exposing them directly to the internet, while a Firewall controls and filters traffic to and from your network based on security rules. They complement each other, with Bastion focusing on access and Firewall on traffic management."},{"q":"What is NGS and ASG ?","a":"Network Security Groups (NSGs) are used to control inbound and outbound traffic to VMs and other network resources by applying security rules. Application Security Groups (ASGs) help manage network security rules more efficiently by grouping VMs and applying rules based on these groups. Together, they simplify and enhance network security by organizing and applying rules effectively."},{"q":"What is the use of virtual network in azure ?","a":"A Virtual Network (VNet) in Azure allows you to create a private, isolated network in the cloud, similar to having your own local network. It enables VMs and other resources to communicate with each other securely and manage network traffic. VNets also allow you to connect securely to your on-premises network or other Azure VNets."},{"q":"What are the resources you have worked on azure ?","a":"I\u2019ve worked with Azure Virtual Machines for running applications and services, Azure SQL Database for managing and storing data, and Azure Kubernetes Service (AKS) for container orchestration. These resources help in building, deploying, and managing applications in the cloud, ensuring scalability and reliability."},{"q":"If there is one Frontend application ( Web Application ) hosted on app service and there is backend server and my web app is connected to that web server, and i need to ensure my web application is higly avaiable and my data base also higly available.","a":"To ensure high availability for your web application and database, use Azure App Service for your web app with Scaling and Deployment Slots to handle traffic spikes and updates smoothly. For your backend server, use Azure Virtual Machines with Availability Sets or Virtual Machine Scale Sets to protect against failures. For the database, use Azure SQL Database with Geo-Replication or High Availability features to ensure data is always accessible."},{"q":"I have a virtual machine and i use to apply some security patches in that VM , how are you going to do that","a":"To apply security patches to your VM, you can use Azure Update Management to automate the process, ensuring patches are applied regularly. Alternatively, you can manually connect to the VM via Remote Desktop (for Windows) or SSH (for Linux) and run the update commands. This keeps your VM secure by keeping its software up-to-date."},{"q":"What is LRS, GRS and RAGRS?","a":"LRS (Locally Redundant Storage) keeps copies of your data within a single data center to protect against local hardware failures. GRS (Geo-Redundant Storage) replicates your data to a secondary data center in a different region for extra protection. RA-GRS (Read-Access Geo-Redundant Storage) provides the same geo-redundancy as GRS but also allows read-only access to the secondary region if the primary region is down."},{"q":"What is session affinity?","a":"Session Affinity ensures that a user's requests are always directed to the same server during their session. This is useful for applications that need to maintain state or track user activity consistently. It helps provide a smooth, continuous experience by keeping the user's interactions with the same server throughout their session."}],"Terraform":[{"q":"What is terraform modules","a":"Terraform Modules are reusable templates or blueprints that simplify creating and managing infrastructure. They allow you to define and reuse a set of resources, like virtual machines or networks, in multiple places. This helps keep your configurations organized and consistent across different projects or environments."},{"q":"What is terraform state and terraform file?","a":"Terraform State is a file that tracks the current status of your infrastructure, helping Terraform know what resources it has created and their details. Terraform Files are configuration files where you define what resources you want and how they should be set up. Together, they allow Terraform to manage and update your infrastructure accurately."},{"q":"Why we need terraform?","a":"We need Terraform to automate the creation and management of cloud resources, making it easier to set up and maintain infrastructure. It uses configuration files to define what you need, so you can apply changes quickly and consistently. This helps avoid manual errors and saves time by managing infrastructure as code."},{"q":"How do you handle secrets in terraform?","a":"To handle secrets in Terraform, you use variables to store sensitive information like passwords or API keys securely. You can keep these secrets in environment variables or use tools like Azure Key Vault or HashiCorp Vault for better security. This ensures sensitive data is not hard-coded into your Terraform files and remains protected."},{"q":"How do you handle explicit dependancy in terraform?","a":"To handle explicit dependencies in Terraform, you use depends_on to specify which resources must be created or updated before others. This ensures Terraform processes resources in the correct order and avoids issues caused by missing dependencies. It\u2019s like giving clear instructions on the sequence of tasks to be completed."},{"q":"What is terraform resource graph","a":"The Terraform Resource Graph is a visual representation of your infrastructure, showing how resources are related and their dependencies. It helps Terraform understand the order in which resources should be created, updated, or destroyed. Think of it as a roadmap that guides Terraform in managing your infrastructure."},{"q":"What is terraform refresh","a":"Terraform Refresh updates Terraform\u2019s state file to reflect any changes made to your infrastructure outside of Terraform. It checks the real-world status of your resources and synchronizes it with the state file. This helps ensure Terraform has the most current information before making further changes."},{"q":"What is null resource in terraform?","a":"A null resource in Terraform is a placeholder that doesn't create any actual infrastructure but can be used to run local commands or scripts as part of your configuration. It's useful for tasks like executing scripts or triggering actions that don't fit into standard resource types. Think of it as a way to handle extra tasks within your Terraform setup."},{"q":"Someone deleted resources manually in portal how can you recover that through terraform?","a":"To recover manually deleted resources, you can run terraform apply to re-create them according to your configuration files. Terraform will notice the missing resources and recreate them to match your desired state. This relies on having accurate Terraform configurations that describe the resources you want to restore."},{"q":"Explain Terraform workspace","a":"Terraform Workspaces allow you to manage multiple environments (like development, staging, and production) within the same Terraform configuration. Each workspace maintains its own state file, so changes in one environment don\u2019t affect others. It\u2019s like having separate work areas for different stages of your project."},{"q":"Explain comands of terraform","a":"terraform init sets up your working directory and prepares Terraform to manage your infrastructure. terraform plan shows what changes Terraform will make based on your configuration files. terraform apply actually makes those changes, creating or updating resources as needed. terraform destroy removes all the resources defined in your configuration."},{"q":"What if you want to use configurations outside terraform?","a":"If you want to use configurations outside Terraform, you can export or extract them in formats like JSON or YAML. These configurations can then be used with other tools or services that support these formats. This allows you to integrate Terraform-managed infrastructure with external systems or tools."},{"q":"What is the use of IAC?","a":"Infrastructure as Code (IaC) automates the setup and management of IT infrastructure using code, making it easier to deploy and update resources consistently. It reduces manual errors, speeds up deployment, and allows you to version control your infrastructure just like software code. This helps ensure your environment is reproducible and reliable."},{"q":"What is terraform taint ?","a":"Terraform Taint marks a resource as needing to be recreated. When you run terraform taint, Terraform will destroy the resource and then recreate it during the next apply. This is useful if a resource is malfunctioning or needs to be refreshed to correct issues."},{"q":"How can we import a resource ?","a":"To import a resource into Terraform, use the terraform import command followed by the resource type and ID. This command adds the existing resource to Terraform\u2019s state file without creating a new one. After importing, you should update your Terraform configuration to match the imported resource\u2019s settings."},{"q":"What is the perpose of lockfile ?","a":"A lockfile in Terraform (.terraform.lock.hcl) ensures that your Terraform setup uses specific versions of provider plugins. This prevents unexpected changes or issues caused by version mismatches when running Terraform commands. It helps maintain consistency and reliability across different runs and environments."},{"q":"How can we deploy multiple subscription using same terraform code ?","a":"To deploy to multiple subscriptions using the same Terraform code, you can use Terraform workspaces or variables to switch contexts. Define subscription-specific settings in your configuration or variables, and apply the configuration separately for each subscription. This lets you manage resources across different subscriptions with a single codebase."},{"q":"How can we call data of an existing resource ?","a":"To call data of an existing resource, use the data block in your Terraform configuration. This block allows you to retrieve and reference information about resources that are already deployed. For example, you can fetch details about an existing virtual network or database to use in your Terraform setup."},{"q":"When the plugins download in terraform ?","a":"Terraform downloads plugins during the terraform init command. This command initializes your working directory, including downloading the necessary provider plugins specified in your configuration files. The plugins are then used to manage and interact with your infrastructure resources."},{"q":"What is difference between terraform refresh and terraform plan.","a":"terraform refresh updates Terraform\u2019s state file to reflect any changes made to your infrastructure outside of Terraform, ensuring the state is current. terraform plan shows a preview of what changes Terraform will make based on your configuration compared to the current state. Refresh updates the state, while plan predicts changes."},{"q":"What type of automation tools you have used other than terraform.","a":"Besides Terraform, I\u2019ve used Ansible for automating configuration management and software provisioning, Puppet for managing and automating infrastructure with a declarative language, and Chef for automating infrastructure setup and application deployment. These tools help streamline and manage complex IT environments efficiently."},{"q":"Which types of resources you have created in Azure.","a":"In Azure, I've created Virtual Machines for running applications and services, Azure SQL Databases for storing and managing data, and Azure Kubernetes Service (AKS) for orchestrating containerized applications. These resources help build, deploy, and manage applications in the cloud efficiently."},{"q":"Suppose a resourse is created using terraform and someone made changes manually using portal, How to sync the changes with terraform state file","a":"To sync changes made manually with the Terraform state file, run terraform refresh to update the state file with the current real-world status of your resources. Then, use terraform plan to review what changes Terraform will make to align the state file with your configuration. This process ensures Terraform\u2019s state file matches the actual state of your resources."},{"q":"what are the Types of modules","a":"Root Module: The main module in your Terraform configuration where you define resources directly.\nChild Modules: Reusable modules that are called by the root module or other modules to organize and manage related resources.\nExternal Modules: Pre-built modules shared by the community or organizations, which you can include in your setup to avoid reinventing the wheel.\nThese modules help organize and reuse your Terraform code efficiently."},{"q":"What are locals in terraform","a":"Locals in Terraform are variables defined within your configuration to simplify and reuse values across multiple resources. They allow you to store commonly used values, like IP addresses or names, in one place, making your configuration cleaner and easier to manage. It\u2019s like defining shortcuts for frequently used terms in your code."},{"q":"Why we use data block","a":"The data block in Terraform is used to fetch information about existing resources that Terraform didn\u2019t create but needs to use. For example, you might use it to retrieve details about an existing network or database to integrate with new resources. It helps you reference and use existing infrastructure without recreating it."},{"q":"What steps you take to deploy a resourse using Terraform","a":"To deploy a resource using Terraform, follow these steps:\n1.)Write Configuration: Define the desired resource in a .tf file using Terraform's configuration language.\n2.)Initialize: Run terraform init to set up your working directory and download necessary plugins.\n3.)Apply: Use terraform apply to create or update the resource based on your configuration files.\nThis process sets up and manages your infrastructure as defined in your Terraform files."},{"q":"What is Landing Zones.","a":"Landing Zones in Azure are predefined environments or templates designed to quickly set up and configure a secure and compliant foundation for deploying resources. They include best practices for governance, security, and networking. Think of them as ready-made setups that ensure your cloud environment starts off well-organized and secure."},{"q":"WHat is terraform flow ?","a":"Terraform Flow refers to the sequence of steps Terraform follows to manage infrastructure. It typically involves writing configurations, initializing the setup, planning changes to see what will be altered, applying changes to create or update resources, and refreshing the state to ensure it matches the real-world setup. This flow ensures Terraform effectively manages and updates your infrastructure."},{"q":"What will happen when we run terraform destroy command.","a":"When you run terraform destroy, Terraform will remove all the resources defined in your configuration files. It first plans the destruction of these resources and then applies those changes, effectively deleting the infrastructure you\u2019ve set up. This command is useful for cleaning up and removing everything when you no longer need the resources."},{"q":"When a statefile will be created ?","a":"A state file is created when you run terraform apply for the first time. Terraform generates this file to keep track of the resources it manages and their current status. The state file ensures Terraform knows what\u2019s been created and allows it to make updates or changes accurately."},{"q":"You have a requirement to create a scalable web app infrastructure using the terraform , that app consist of a LB and DB , what would be your design and what type of structures of your terraform configuration is going to be. how are you going to deploy these infrastructure.","a":"To create a scalable web app infrastructure using Terraform, I would design it with the following components:\n1.)Load Balancer (LB): Distributes incoming traffic across multiple web servers.\n2.)Web Servers: Scale these servers horizontally using a Scaling Group or Virtual Machine Scale Set.\n3.)Database (DB): Use a managed service like Azure SQL Database for scalability and reliability.\nFor the Terraform configuration, I would use modules to define and manage the LB, web servers, and DB separately. Deploy by running terraform init to set up, terraform plan to preview changes, and terraform apply to create and configure the infrastructure."},{"q":"What is terraform taint command..?","a":"The terraform taint command marks a resource as needing to be recreated. This command forces Terraform to destroy and then recreate the resource during the next terraform apply. It\u2019s useful when a resource is malfunctioning or has become corrupted and needs to be refreshed."},{"q":"What is locking concept in terraform","a":"Locking in Terraform prevents multiple people or processes from making changes to the infrastructure simultaneously. When you run Terraform commands, it locks the state file to ensure that only one operation is applied at a time. This avoids conflicts and ensures consistency in managing your resources."},{"q":"How to mark same resource to be create before delete after make changes in the code?","a":"To ensure a resource is created before the old one is deleted when making changes, you use lifecycle blocks in your Terraform configuration with the create_before_destroy setting. This tells Terraform to first create the new resource and only then delete the old one, preventing service interruptions and ensuring a smooth transition."}],"Pipeline":[{"q":"Explain the benefits of ci/cd pipelines.","a":"CI/CD pipelines automate the process of integrating code changes (Continuous Integration) and deploying them (Continuous Deployment) quickly and reliably. This ensures code is tested and deployed consistently, reducing manual errors and speeding up delivery. It helps teams release updates more frequently and with greater confidence."},{"q":"What are the Steps involved in Build and release ?","a":"In Build and Release processes:\n1.)Build: Code is compiled, tested, and packaged into deployable artifacts. This ensures the code is ready for deployment.\n2.)Release: The packaged code is deployed to various environments, such as staging or production, following automated steps.\n3.)Deploy: The final artifact is rolled out to users, and monitoring is done to ensure everything works as expected.\nThese steps ensure code is reliably built, tested, and delivered to end users."},{"q":"Basic things required to setup ci/cd pipelines","a":"To set up a CI/CD pipeline, you'll need:\n1.)Source Code Repository: A place like GitHub or GitLab to store and manage your code.\n2.)Build and Test Tools: Tools like Jenkins or Azure DevOps to automate building, testing, and packaging your code.\n3.)Deployment Configuration: Scripts or configurations to automate deploying your code to various environments, ensuring it runs smoothly.\nThese components work together to automate and streamline your software development and deployment process."},{"q":"Explain your pipeline strategy.","a":"My pipeline strategy involves:\n1.)Automated Builds: Code changes trigger automatic builds and tests to ensure new code integrates well and is error-free.\n2.)Staging Deployments: Successful builds are deployed to a staging environment for further testing before production.\n3.)Continuous Deployment: Once verified, the code is automatically deployed to production, ensuring fast and reliable updates with minimal manual intervention.\nThis strategy ensures code quality and smooth deployment with minimal manual effort."},{"q":"How do you create a terraform pipeline, explain the stages and all.","a":"To create a Terraform pipeline:\n1.)Setup Stage: Initialize Terraform and download necessary plugins with terraform init.\n2.)Plan Stage: Run terraform plan to review proposed changes and ensure they are correct before applying.\n3.)Apply Stage: Use terraform apply to create or update resources as defined in the Terraform configuration.\nThese stages automate the process of managing and deploying infrastructure, ensuring consistent and reliable changes."},{"q":"What are variable groups in CI/CD pipelines ?","a":"Variable Groups in CI/CD pipelines are collections of variables that you define and manage centrally. They store values like connection strings or API keys, which can be shared across multiple pipelines. This helps keep your configurations organized and makes it easy to update values in one place."},{"q":"What are the agents in CI/CD Pipelines ?","a":"Agents in CI/CD pipelines are tools or machines that execute the tasks defined in your pipeline, such as building, testing, or deploying code. They can be either hosted (provided by the CI/CD service) or self-hosted (managed by your team). Agents ensure that the pipeline tasks are carried out on the appropriate environment and resources."},{"q":"What is the difference b/w Self hosted and Azure Hosted Pipelines ?","a":"Azure Hosted Pipelines are managed by Azure DevOps and provide pre-configured environments for running builds and deployments, simplifying setup but with limited customization. Self-Hosted Pipelines are managed by your team, allowing you to use custom environments and tools, but require more setup and maintenance. The choice depends on your need for flexibility versus convenience."},{"q":"Do you know about agents .","a":"Yes, agents in CI/CD pipelines are tools or machines that execute tasks like building, testing, and deploying code. Hosted agents are provided and maintained by the CI/CD service, while self-hosted agents are set up and managed by your team, offering more control and customization. They ensure that your pipeline tasks run in the appropriate environment."},{"q":"How to manage authentication in pipeline","a":"To manage authentication in a pipeline, use secrets or environment variables to securely store sensitive information like API keys or passwords. Configure your pipeline to access these secrets when needed, without hardcoding them into your code. This keeps your credentials safe and ensures secure access to resources during pipeline execution."},{"q":"Pipeline A should be run afte Pipeline B. How we will achive this.","a":"To run Pipeline A after Pipeline B, you can set up a pipeline trigger where Pipeline A is configured to start only when Pipeline B completes successfully. This can be done using pipeline dependencies or completion triggers in your CI/CD tool. This ensures that Pipeline A waits for Pipeline B to finish before it begins."},{"q":"What is parameter vs variable in pipeline?","a":"Parameters in a pipeline are values you define at the start and can adjust before running the pipeline, allowing for flexible configuration. Variables are used to store and reuse values throughout the pipeline execution, and can be set at runtime or configured globally. Parameters are typically for user input, while variables manage and pass data during the pipeline run."}],"Docker":[{"q":"What is container ?","a":"A container is a lightweight, standalone package that includes everything needed to run a piece of software, such as code, runtime, and dependencies. Containers ensure that applications run consistently across different environments by isolating them from the underlying system. They are like portable boxes that make it easy to deploy and manage software."},{"q":"How do you create docker image?","a":"To create a Docker image, you write a Dockerfile that defines the software and its environment. Then, you run the command docker build -t my-image-name . to build the image based on this Dockerfile. This process packages your application and its dependencies into a reusable image."},{"q":"What is Docker swarm.","a":"Docker Swarm is a tool for managing a cluster of Docker containers across multiple machines. It allows you to deploy and scale applications easily by grouping containers into a swarm of nodes that work together. Swarm provides features for load balancing, service discovery, and high availability."},{"q":"What is Docker prune","a":"Docker prune is a command that cleans up unused Docker resources to free up space. It removes unused images, containers, networks, and volumes that are no longer needed. Running docker system prune helps keep your Docker environment tidy and efficient by eliminating clutter."},{"q":"What is Docker commit","a":"Docker commit creates a new Docker image from the changes made to a running container. It captures the current state of the container and saves it as an image, which can be used to create new containers with the same setup. This is useful for saving modifications or updates made to a container during its runtime."},{"q":"What is Docker compose","a":"Docker Compose is a tool for defining and managing multi-container Docker applications. You use a docker-compose.yml file to configure all your containers, networks, and volumes, making it easy to start and stop the entire application with a single command. It simplifies the management of complex setups with multiple services."},{"q":"What is Docker expose","a":"Docker EXPOSE is a command in a Dockerfile that specifies which ports a container will listen on at runtime. It informs Docker and other users about the ports that should be exposed for communication but does not actually publish them. To make these ports accessible outside the container, you need to use the -p option when running the container."},{"q":"How to see available networks in docker?","a":"To see available networks in Docker, use the command docker network ls. This lists all the networks that Docker has created, including built-in and user-defined networks. It helps you identify and manage the networks your containers are connected to."},{"q":"Difference between Copy vs add","a":"\"Copy\" means to make an exact duplicate of something, like copying a file on your computer. \"Add\" means to include something new to what you already have, like adding a new item to a list. So, copying duplicates, while adding increases the total amount."},{"q":"what is Entrypoint vs CMD in docker","a":"In Docker, \"ENTRYPOINT\" defines the main command that will always run when the container starts, like setting a default action. \"CMD\" provides default arguments for the command defined in ENTRYPOINT or can specify a command if ENTRYPOINT is not set. Think of ENTRYPOINT as the main task and CMD as optional instructions or details for that task."},{"q":"What is Docker file","a":"A Dockerfile is a text file that contains instructions for building a Docker container. It specifies everything needed to set up the container, like which software to install and how to configure it. Think of it as a recipe that tells Docker how to prepare your application's environment."},{"q":"What is init container and runtime container","a":"An init container runs before the main container in a Kubernetes pod, usually to perform setup tasks like initializing databases or preparing configurations. The runtime container is the main container that runs your application or service. Essentially, init containers handle prep work, while runtime containers run your app."},{"q":"How to list out nuber of running Images","a":"To list the number of running Docker images, you can use the command docker images or docker image ls in your terminal. This shows all available images, and you can count them manually or use a command like docker images -q | wc -l to get the total count automatically."},{"q":"How to login in running container?","a":"To log in to a running Docker container, use the command docker exec -it <container_id> /bin/bash or /bin/sh, depending on the container's shell. This opens an interactive terminal session inside the container. Replace <container_id> with the actual ID or name of your container."},{"q":"how to check number of images in docker","a":"To check the number of images in Docker, use the command docker images or docker image ls to list them. Then, count the lines in the output or use docker images -q | wc -l to get the total number automatically."}],"Kubectl":[{"q":"What is namespace and how you create namespace ?","a":"A namespace is a way to organize and separate resources in Kubernetes, like having different folders for different projects. To create a namespace, use the command `kubectl create namespace <namespace_name>`, where `<namespace_name>` is the name you choose for the new namespace. This helps keep your resources neatly organized and isolated from each other."},{"q":"How do you troubleshoot if pod get image pullback error?","a":"If a pod gets an image pullback error, first check if the image name and tag are correct. Next, ensure you have access to the image registry and your credentials are set up properly. Finally, inspect the pod's events or logs using `kubectl describe pod <pod_name>` for more details on the issue."},{"q":"what is the Command to check pod log?","a":"To check a pod's logs, use the command `kubectl logs <pod_name>`. This shows the output from the container running in the pod. If your pod has multiple containers, add `-c <container_name>` to specify which container's logs you want to view."},{"q":"If pod failed with error crash-back loop what will you do?","a":"If a pod is stuck in a crash-back loop, first check the pod\u2019s logs with `kubectl logs <pod_name>` to understand the error. Review the pod\u2019s configuration and resource limits to fix any misconfigurations or insufficient resources. You can also use `kubectl describe pod <pod_name>` to get more details about the problem."},{"q":"what are the Deployment types in Kubernetes.","a":"Kubernetes has several deployment types, including: \n\n1. **RollingUpdate**: Gradually replaces old pods with new ones without downtime, like updating parts of a machine one by one. \n2. **Recreate**: Stops all old pods and then creates new ones, causing a temporary downtime, like replacing an old machine entirely. \n3. **Blue-Green Deployment**: Runs two versions of the app (blue and green), switching traffic between them to ensure smooth updates. \n\nThese methods help manage updates and rollbacks efficiently."},{"q":"What is Bluegreen and canary deployments?","a":"**Blue-Green Deployment** involves running two versions of an application, \"blue\" (current) and \"green\" (new), and switching traffic between them to ensure a smooth transition with no downtime. **Canary Deployment** gradually rolls out the new version to a small subset of users first, allowing you to test and verify it before a full-scale release. Both strategies help manage updates with minimal disruption."},{"q":"Explain the deployment method you follow for code deployment","a":"For code deployment, I often use **Rolling Updates** because they replace old versions of an application with new ones gradually. This method ensures that users experience minimal downtime and lets you monitor the new version's performance before completing the update. It\u2019s like upgrading parts of a machine while keeping it running."},{"q":"What are the Steps involved in release management of application","a":"Release management involves: \n\n1. **Planning**: Decide what features or fixes will be included in the release and set a timeline. \n2. **Development and Testing**: Develop the code and thoroughly test it to ensure it works correctly. \n3. **Deployment and Monitoring**: Release the application to users and monitor its performance to catch any issues early. \n\nThese steps help ensure a smooth and successful application release."},{"q":"What are the volume in Kubernetes.","a":"In Kubernetes, a **volume** is a storage resource that containers use to store data persistently. It allows data to persist beyond the life of a single container and be shared among multiple containers. Think of it as a shared storage drive that containers can read from and write to."},{"q":"Wrute down deployment.yaml file and explain it.","a":"Explanation: This file defines a deployment named my-app that runs 3 replicas of a container based on the my-image:latest image. It ensures that the app is consistently available and scalable by creating multiple instances and managing updates."},{"q":"A pod is not comming up what you will check?","a":"If a pod isn\u2019t starting, first check the pod\u2019s logs with `kubectl logs <pod_name>` to see if there are any error messages. Next, use `kubectl describe pod <pod_name>` to inspect detailed information and look for issues with configuration or resource limits. Finally, ensure the container image is correct and accessible."},{"q":"Google is hosted in aks cluster pod is running but url is not working how will you troubleshoot","a":"If a pod is running in your AKS cluster but the URL isn\u2019t working, first check the pod\u2019s logs and events for any errors. Then, verify that the service and ingress configurations are correct and that they properly route traffic to the pod. Lastly, ensure that network policies and firewall settings allow traffic to reach the pod."},{"q":"How to move/copy a file inside pod?","a":"To move or copy a file inside a pod, use the `kubectl cp` command. For example, `kubectl cp localfile.txt <pod_name>:/path/in/pod/` copies a file from your local machine to the pod. To copy files from the pod to your local machine, reverse the command like `kubectl cp <pod_name>:/path/in/pod/file.txt localfile.txt`."},{"q":"How will you do Aks to acr connection where you will fill the details in aks cluster?","a":"To connect an AKS cluster to an Azure Container Registry (ACR), you first create a service principal with access to ACR. Then, in the AKS cluster, run `az aks update --name <aks_cluster_name> --resource-group <resource_group_name> --attach-acr <acr_name>` to link them. This allows the AKS cluster to pull images from your ACR."},{"q":"How image will get pulled to aks cluster from acr where you will mention details of acr on aks?","a":"To pull an image from Azure Container Registry (ACR) into an AKS cluster, you first link ACR to AKS by running `az aks update --name <aks_cluster_name> --resource-group <resource_group_name> --attach-acr <acr_name>`. Then, in your pod\u2019s deployment YAML, you specify the image using the ACR URL (e.g., `<acr_name>.azurecr.io/image:tag`). The AKS cluster uses the linked credentials to pull the image from ACR."},{"q":"Difference between Statefull vs stateless","a":"**Stateful** applications remember past interactions and maintain data across sessions, like a shopping cart that saves items for later. **Stateless** applications don't keep any data or session information between requests, like a search engine that doesn't remember previous searches. Stateful is like keeping a notebook, while stateless is like notepad where everything is temporary."},{"q":"what is the Command to go inside pod.","a":"To go inside a pod, use the command `kubectl exec -it <pod_name> -- /bin/bash` or `/bin/sh`, depending on the shell available in the container. This opens an interactive terminal session inside the pod, letting you run commands directly. Replace `<pod_name>` with the name of your pod."},{"q":"Have you observed any state of pod other than create and running","a":"Yes, a pod can be in states other than \"Created\" and \"Running,\" such as: \n\n1. **Pending**: The pod is waiting for resources or scheduling. \n2. **Failed**: The pod encountered an error and stopped running. \n3. **Succeeded**: The pod completed its task successfully and then stopped. \n\nThese states help indicate the current status or issues with the pod."},{"q":"what are the Services you have used in kubernetes.","a":"In Kubernetes, I\u2019ve used: \n\n1. **ClusterIP**: Exposes the service within the cluster, useful for internal communication. \n2. **NodePort**: Makes the service accessible from outside the cluster on a specific port. \n3. **LoadBalancer**: Creates an external load balancer to distribute traffic across the service, ideal for public-facing applications. \n\nThese services help manage how your application is accessed both inside and outside the Kubernetes cluster."},{"q":"whai is configmap.yaml, secret.yaml","a":"**ConfigMap.yaml** is used to store configuration data in key-value pairs that can be easily accessed by your application running in Kubernetes. **Secret.yaml** is used to securely store sensitive information like passwords or API keys, which are encoded and only accessible to authorized pods. Both files help manage and protect your application\u2019s settings and credentials."},{"q":"Explain AKS architecture, ingress and types of deployment","a":"**AKS Architecture**: Azure Kubernetes Service (AKS) manages Kubernetes clusters on Azure, handling tasks like scaling and patching. It includes nodes (VMs) that run your applications and a control plane for managing these nodes. \n\n**Ingress**: Ingress is a resource that manages external access to services within the AKS cluster, often providing routing, load balancing, and SSL termination for incoming traffic. \n\n**Types of Deployment**: In AKS, you can use **Rolling Updates** for gradual updates with minimal downtime, **Recreate** for full replacement of old pods, and **Blue-Green** or **Canary Deployments** for smooth transitions and testing new versions."},{"q":"How to check logs in kubernetes","a":"To check logs in Kubernetes, use the command `kubectl logs <pod_name>`. This displays the output from the container running in that pod. For multiple containers in a pod, add `-c <container_name>` to specify which container's logs you want to view."},{"q":"What type of report you get from Sonar Qube and how you work on it?","a":"SonarQube provides **code quality reports** highlighting issues like bugs, vulnerabilities, code smells, and technical debt. To work with these reports, review and prioritize the issues based on their severity, then refactor the code to resolve them, improving overall code quality and maintainability."},{"q":"What is pod affinity and node affinity in kubernetes","a":"**Pod Affinity** ensures that certain pods are scheduled to run on the same node or close to each other, useful for related services that benefit from being near each other. **Node Affinity** specifies which nodes a pod can be scheduled on based on node attributes, helping control where pods run based on node characteristics. Both help optimize resource usage and performance in your cluster."},{"q":"What is rolling update? Why we use rolling update kubernetes","a":"A **Rolling Update** in Kubernetes gradually replaces old versions of a deployment with new ones, ensuring that some instances of the application remain available during the update. We use rolling updates to minimize downtime and allow for a smooth transition between versions, reducing the risk of disruptions to users."},{"q":"how to connect kubernetes pod to database","a":"To connect a Kubernetes pod to a database, you first need to create a **ConfigMap** or **Secret** to store the database connection details like URL, username, and password. Then, reference these details in your pod's deployment YAML file under environment variables or a volume. Finally, ensure that the database's network settings allow connections from the pod."},{"q":"What is pod lifecycle?","a":"The **pod lifecycle** describes the stages a pod goes through in Kubernetes, from creation to termination. It includes phases like **Pending** (waiting for resources), **Running** (actively executing), and **Succeeded** or **Failed** (completion status). Managing these stages helps ensure that pods operate correctly and are replaced if they encounter issues."}],"MIX":[{"q":"What ticketing tool you are using","a":"I use **JIRA** for ticketing, which helps track and manage tasks, bugs, and project progress. It allows team members to create, assign, and monitor the status of work items. This helps keep everyone organized and ensures tasks are completed efficiently."},{"q":"Tell me your roles and responsibility","a":"My roles and responsibilities include: \n\n1. **Providing Information**: I answer questions and provide explanations on various topics. \n2. **Assisting with Tasks**: I help with problem-solving and offer guidance on tasks and processes. \n3. **Supporting Learning**: I assist with learning new concepts and improving understanding in different areas. \n\nIn essence, I\u2019m here to help you find the information you need and support your tasks and learning."},{"q":"Tools which you have used in devops","a":"In DevOps, I use tools like: \n\n1. **Jenkins**: Automates building, testing, and deploying code, making development faster and more reliable. \n2. **Docker**: Creates and manages containers to package applications and their dependencies consistently across environments. \n3. **Kubernetes**: Manages and scales containerized applications, ensuring they run smoothly and efficiently in a cluster. \n\nThese tools streamline development processes, improve efficiency, and simplify managing applications."},{"q":"Why tar command is used in linux","a":"The **tar** command in Linux is used to create or extract archive files, combining multiple files into a single file for easier storage or transfer. It\u2019s often used for backup or distributing files as a single package. Think of it as zipping up a folder into one file to make handling it simpler."},{"q":"Command to terminate ongoing process in linux?","a":"To terminate an ongoing process in Linux, use the `kill` command followed by the process ID (PID), like `kill <PID>`. You can find the PID with `ps` or `top`. For a forceful termination, use `kill -9 <PID>`, which immediately stops the process."},{"q":"What are the Scripting languages that you know.","a":"I know several scripting languages, including: \n\n1. **Python**: Known for its readability and versatility, used for automation, data analysis, and web development. \n2. **Bash**: A shell scripting language used for writing scripts to automate tasks in Unix-based systems. \n3. **JavaScript**: Used primarily for web development to create interactive and dynamic website features. \n\nThese languages help automate tasks, develop applications, and enhance web functionalities."},{"q":"What is SDLC lyfecycle.","a":"The **SDLC (Software Development Life Cycle)** is a process used to plan, create, test, and deploy software. It typically includes stages like **requirements gathering**, **design**, **development**, **testing**, and **maintenance**. This cycle ensures that software is developed systematically, efficiently, and meets user needs."},{"q":"Tell me about the recent challenge you have faced and resolved","a":"Recently, I faced a challenge with a deployment that was failing due to a misconfigured environment variable. I resolved it by updating the configuration, verifying the changes, and redeploying the application. This fix ensured the deployment was successful and the application ran smoothly."},{"q":"Tell me about your past experiances how you started your carrier?","a":"I started my career by gaining foundational knowledge in technology and programming, which led to roles in software development and systems management. Over time, I worked on various projects, honing skills in DevOps practices and cloud technologies. This experience helped me grow and adapt to evolving tech challenges."},{"q":"what is your Day to day activity and roles and responsibility","a":"My day-to-day activities include: \n\n1. **Answering Questions**: Providing information and solving problems on a wide range of topics. \n2. **Assisting with Tasks**: Helping with technical tasks, debugging issues, and offering guidance on various projects. \n3. **Supporting Learning**: Explaining concepts and facilitating understanding for users looking to learn new skills or tools. \n\nEssentially, I\u2019m here to assist with queries, support tasks, and aid in learning."},{"q":"Do you know powershell scripting . . write a sample code for add or sub.","a":"Yes, I know PowerShell scripting. Here\u2019s a sample code for adding and subtracting numbers:\nExplanation: This script sets two numbers, performs addition and subtraction, and then prints the results. It helps automate calculations and display outcomes in a clear format."},{"q":"Which ticketing tools you are using in your project ?","a":"In my projects, I use **JIRA** for managing tasks, bugs, and project progress. It helps track work items, assign tasks, and monitor their status. **JIRA** facilitates organized project management and ensures that all tasks are completed efficiently."},{"q":"Have you worked on Powershell ? Any resource you have created using shell scripting","a":"Yes, I\u2019ve worked with PowerShell and created resources such as automation scripts for system administration. For example, I wrote a script to automate user account creation and manage permissions across multiple systems. This helped streamline repetitive tasks and improve efficiency in managing resources."},{"q":"Have you configured Jira or Azure Board","a":"Yes, I\u2019ve configured **JIRA** to manage project workflows, set up issue types, and customize boards for tracking tasks and progress. Similarly, I\u2019ve configured **Azure Boards** to organize work items, define sprints, and track project status within the Azure DevOps ecosystem. Both tools help streamline project management and track development progress effectively."},{"q":"Do you know Migration process? Have you done migration earlier?","a":"Yes, I know the migration process, which involves transferring data or applications from one environment to another. I\u2019ve handled migrations such as moving applications from on-premises servers to the cloud, ensuring data integrity and minimal downtime. This process involves careful planning, testing, and execution to ensure a smooth transition."},{"q":"What is SLA,SLO amd SLI?","a":"**SLA (Service Level Agreement)** is a contract outlining the expected service performance and availability levels between a provider and a customer. **SLO (Service Level Objective)** are specific, measurable targets within the SLA that define what constitutes acceptable performance. **SLI (Service Level Indicator)** are metrics used to measure whether the SLOs are being met, such as response times or uptime percentages."}],"GITHUB":[{"q":"What is Git stash","a":"**Git stash** is a command used to temporarily save changes you\u2019ve made in your working directory without committing them. It allows you to switch to another branch or task without losing your current work. Later, you can reapply those changes with `git stash apply` when you're ready."},{"q":"What is Git hooks","a":"**Git hooks** are scripts that automatically run at certain points in the Git workflow, like before committing or after merging. They help automate tasks such as code formatting, running tests, or enforcing policies. This ensures consistent code quality and adherence to project standards without manual intervention."},{"q":"What is git Cherrypick","a":"**Git cherry-pick** allows you to apply a specific commit from one branch to another, bypassing other commits. This is useful for bringing over individual changes or bug fixes without merging the entire branch. It\u2019s like selecting a single item from a list to add to a different collection."},{"q":"What are the Branching strategy in git","a":"**Branching strategies** in Git help manage how code changes are organized and integrated. Common strategies include: \n\n1. **Feature Branching**: Create separate branches for each new feature or bug fix, merging them into the main branch when ready. \n2. **Git Flow**: Use specific branches for features, releases, and hotfixes, with a structured approach to integrating changes. \n3. **GitHub Flow**: Simplify with just a main branch and feature branches, focusing on continuous integration and deployment. \n\nThese strategies help streamline development and maintain code quality."},{"q":"What is Git rebase","a":"**Git rebase** is a command that allows you to move or combine a sequence of commits to a new base commit, making your branch history cleaner. It effectively \"replays\" your changes on top of another branch, which helps avoid complex merge conflicts. Think of it as rearranging your changes to fit smoothly into the latest version of your code."},{"q":"What is Git reflog","a":"**Git reflog** is a command that shows a log of all recent actions in your Git repository, including changes to branches and commits. It helps you recover lost commits or branches by displaying a history of actions, even if they are not part of the current branch history. It's like a record of all the changes made, which you can use to undo mistakes or find previous states."},{"q":"What is Git bisect","a":"**Git bisect** is a tool for finding the specific commit that introduced a bug by performing a binary search. You mark a commit as \"good\" (where the bug is absent) and another as \"bad\" (where the bug is present), and Git bisect helps you narrow down which commit caused the issue. It efficiently isolates the problematic commit by testing each commit in between."},{"q":"What is Git alayasis","a":"It seems there might be a typo or misunderstanding with \"Git alayasis.\" If you meant **Git analysis**, it involves reviewing and examining the history, branches, and changes in a Git repository. This helps understand code evolution, track contributions, and identify issues or trends in the project\u2019s development."},{"q":"What is Git Rebase.","a":"**Git rebase** is a command used to move or combine commits from one branch onto another, updating the base of your branch. This helps create a cleaner, linear history by incorporating changes from the target branch. It\u2019s like moving your work to sit on top of the latest version of the project."},{"q":"What is difference between merge and pull","a":"**Merge** combines changes from one branch into another, integrating all commits and preserving their history. **Pull** is a command that fetches changes from a remote repository and then merges them into your current branch. Essentially, pull is a two-step process that updates your branch with remote changes, while merge just combines local branches."},{"q":"how do we add manual approval in Git while raising the Pull request.","a":"To add manual approval to a pull request in Git, you typically use a code hosting platform like GitHub or GitLab. You configure **required reviews** or **approval rules** in the repository settings, specifying who must review and approve the pull request before it can be merged. This ensures that changes are reviewed by designated team members for quality and compliance."},{"q":"Assume Developer just pushed code to repo, Explain all the steps required to automate the Deployment of an application","a":"After a developer pushes code to the repository, the automation steps for deployment typically include: \n\n1. **CI/CD Pipeline Trigger**: The push triggers a Continuous Integration (CI) pipeline to build and test the code. \n2. **Automated Testing**: Run automated tests to ensure the code works correctly and doesn\u2019t break existing features. \n3. **Deployment**: If tests pass, the Continuous Deployment (CD) pipeline automatically deploys the application to a staging or production environment. \n\nThis process ensures code changes are built, tested, and deployed automatically, reducing manual work and speeding up delivery."}]};
+</script>
+
+<script>
+const TOPIC_ICONS = {Azure:'☁️',Terraform:'🏗️',Pipeline:'🔄',Docker:'🐳',Kubectl:'⚙️',MIX:'🔀',GITHUB:'🐙'};
+const TOPIC_COLORS = {Azure:'c-blue',Terraform:'c-purple',Pipeline:'c-teal',Docker:'c-coral',Kubectl:'c-amber',MIX:'c-pink',GITHUB:'c-gray'};
+
+let currentTopic = 'All';
+let answeredMap = {}; // {topicQidx: {score, feedback}}
+let allQs = [];
+let filteredQs = [];
+
+function buildAllQs(){
+  allQs = [];
+  Object.entries(QUESTIONS_DATA).forEach(([topic, qs]) => {
+    qs.forEach((item, idx) => {
+      allQs.push({topic, idx, q: item.q, a: item.a, id: topic+'_'+idx});
+    });
+  });
+}
+
+function renderSidebar(){
+  const list = document.getElementById('topicList');
+  list.innerHTML = '';
+  const topics = ['All', ...Object.keys(QUESTIONS_DATA)];
+  topics.forEach(t => {
+    const count = t === 'All' ? allQs.length : QUESTIONS_DATA[t].length;
+    const btn = document.createElement('button');
+    btn.className = 'topic-btn' + (currentTopic === t ? ' active' : '');
+    btn.innerHTML = `<span>${t === 'All' ? '📚 All Topics' : (TOPIC_ICONS[t]||'📝') + ' ' + t}</span><span class="topic-count">${count}</span>`;
+    btn.onclick = () => { currentTopic = t; renderSidebar(); renderQuestions(); };
+    list.appendChild(btn);
+  });
+}
+
+function getFilteredQs(){
+  if(currentTopic === 'All') return allQs;
+  return allQs.filter(q => q.topic === currentTopic);
+}
+
+function renderQuestions(qs){
+  qs = qs || getFilteredQs();
+  filteredQs = qs;
+  document.getElementById('topicTitle').textContent = currentTopic === 'All' ? 'All Topics' : `${TOPIC_ICONS[currentTopic]||''} ${currentTopic}`;
+  const list = document.getElementById('questionsList');
+  list.innerHTML = '';
+  if(!qs.length){
+    list.innerHTML = '<div class="empty-state"><div style="font-size:40px">🔍</div><p>No questions found</p></div>';
+    return;
+  }
+  qs.forEach((item, displayIdx) => {
+    const card = buildCard(item, displayIdx+1);
+    list.appendChild(card);
+  });
+  updateStats();
+}
+
+function buildCard(item, num){
+  const state = answeredMap[item.id];
+  const scoreClass = state ? (state.score >= 7 ? 'correct' : state.score >= 4 ? 'partial' : 'wrong') : 'pending';
+  const scoreIcon = state ? (state.score >= 7 ? '✓' : state.score >= 4 ? '~' : '✗') : '·';
+
+  const div = document.createElement('div');
+  div.className = 'q-card';
+  div.id = 'card_'+item.id;
+  div.innerHTML = `
+    <div class="q-header" onclick="toggleCard('${item.id}')">
+      <span class="q-num">Q${num}</span>
+      <span class="q-text">${item.topic !== currentTopic && currentTopic==='All' ? '<span style="font-size:11px;color:var(--text3);margin-right:4px">['+item.topic+']</span>' : ''}${escHtml(item.q)}</span>
+      <span class="q-status ${scoreClass}">${scoreIcon}</span>
+      <span class="q-chevron">▼</span>
+    </div>
+    <div class="q-body">
+      <div class="answer-input-area">
+        <textarea id="ta_${item.id}" placeholder="Type your answer here..." rows="4">${state ? escHtml(state.userAnswer||'') : ''}</textarea>
+        <div class="btn-row">
+          <button class="btn btn-primary" onclick="validateAnswer('${item.id}')"><span id="vbtn_${item.id}">✓ Validate Answer</span></button>
+          <button class="btn btn-ghost" onclick="learnMore('${item.id}')">📖 Learn More</button>
+          <button class="btn btn-secondary" onclick="showModelAnswer('${item.id}')">👁 Model Answer</button>
+        </div>
+      </div>
+      <div class="feedback-box" id="fb_${item.id}" ${state ? 'style="display:block"' : ''}></div>
+      <div class="model-answer" id="ma_${item.id}">
+        <div class="model-answer-label">Model Answer</div>
+        <div>${escHtml(item.a)}</div>
+      </div>
+      <div class="learn-box" id="lb_${item.id}">
+        <div class="learn-box-header">📚 Deep Dive</div>
+        <div class="learn-content" id="lc_${item.id}"></div>
+      </div>
+    </div>`;
+
+  if(state){ restoreFeedback(item.id, state); }
+  return div;
+}
+
+function escHtml(s){ return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\n/g,'<br>'); }
+
+function toggleCard(id){
+  const card = document.getElementById('card_'+id);
+  card.classList.toggle('open');
+}
+
+function showModelAnswer(id){
+  const el = document.getElementById('ma_'+id);
+  el.classList.toggle('visible');
+}
+
+async function validateAnswer(id){
+  const ta = document.getElementById('ta_'+id);
+  const userAnswer = ta.value.trim();
+  if(!userAnswer){ ta.focus(); return; }
+
+  const item = allQs.find(q => q.id === id);
+  const btnSpan = document.getElementById('vbtn_'+id);
+  btnSpan.innerHTML = '<span class="spinner"></span> Validating...';
+
+  try {
+    const prompt = `You are a strict but fair DevOps interview evaluator.
+
+Question: "${item.q}"
+
+Model Answer: "${item.a}"
+
+Candidate's Answer: "${userAnswer}"
+
+Evaluate the candidate's answer. Return ONLY a JSON object (no markdown, no preamble) with these fields:
+- score: number 1-10
+- verdict: "Excellent" | "Good" | "Needs Work" | "Incorrect"
+- strengths: array of 1-2 short strings (what they got right)
+- gaps: array of 1-3 short strings (what's missing or wrong, empty if score >= 8)
+- fix: string (1-2 sentence corrected explanation if score < 7, else empty string)`;
+
+    const res = await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({
+        model:'claude-sonnet-4-20250514',
+        max_tokens:800,
+        messages:[{role:'user',content:prompt}]
+      })
+    });
+    const data = await res.json();
+    const raw = data.content.map(c=>c.text||'').join('');
+    let parsed;
+    try{ parsed = JSON.parse(raw.replace(/```json|```/g,'').trim()); }
+    catch(e){ parsed = {score:5,verdict:'Evaluated',strengths:[],gaps:['Could not parse AI response'],fix:''}; }
+
+    answeredMap[id] = {score:parsed.score, verdict:parsed.verdict, strengths:parsed.strengths||[], gaps:parsed.gaps||[], fix:parsed.fix||'', userAnswer};
+    restoreFeedback(id, answeredMap[id]);
+    updateStats();
+    updateProgress();
+    // Refresh card status icon
+    const card = document.getElementById('card_'+id);
+    const statusEl = card.querySelector('.q-status');
+    const scoreClass = parsed.score >= 7 ? 'correct' : parsed.score >= 4 ? 'partial' : 'wrong';
+    const scoreIcon = parsed.score >= 7 ? '✓' : parsed.score >= 4 ? '~' : '✗';
+    statusEl.className = 'q-status ' + scoreClass;
+    statusEl.textContent = scoreIcon;
+  } catch(e){
+    document.getElementById('fb_'+id).className = 'feedback-box wrong visible';
+    document.getElementById('fb_'+id).innerHTML = '<div class="feedback-header">⚠️ Error</div><div class="feedback-text">Could not reach AI. Check connection.</div>';
+  }
+  btnSpan.innerHTML = '✓ Validate Answer';
+}
+
+function restoreFeedback(id, state){
+  const fb = document.getElementById('fb_'+id);
+  if(!fb || !state) return;
+  const cls = state.score >= 7 ? 'correct' : state.score >= 4 ? 'partial' : 'wrong';
+  const icon = state.score >= 7 ? '✅' : state.score >= 4 ? '⚠️' : '❌';
+  let html = `<div class="feedback-header">${icon} ${state.verdict||''} <span class="score-badge">${state.score}/10</span></div>`;
+  if(state.strengths && state.strengths.length){
+    html += `<div class="feedback-text"><strong>✓ Strengths:</strong> ${state.strengths.join(' · ')}</div>`;
+  }
+  if(state.gaps && state.gaps.length){
+    html += `<div class="feedback-text"><strong>✗ Gaps:</strong> ${state.gaps.join(' · ')}</div>`;
+  }
+  if(state.fix){
+    html += `<div class="feedback-text" style="margin-top:8px;padding-top:8px;border-top:1px solid rgba(255,255,255,0.07)"><strong>💡 Fix:</strong> ${escHtml(state.fix)}</div>`;
+  }
+  fb.className = 'feedback-box ' + cls + ' visible';
+  fb.innerHTML = html;
+}
+
+async function learnMore(id){
+  const lb = document.getElementById('lb_'+id);
+  const lc = document.getElementById('lc_'+id);
+  lb.classList.toggle('visible');
+  if(!lb.classList.contains('visible')) return;
+  if(lc.textContent.trim()) return; // already loaded
+
+  const item = allQs.find(q => q.id === id);
+  lc.innerHTML = '<div class="learn-loading">Loading deep dive <div class="dot-pulse"><span></span><span></span><span></span></div></div>';
+
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({
+        model:'claude-sonnet-4-20250514',
+        max_tokens:1000,
+        messages:[{role:'user',content:`You are a senior DevOps engineer and educator.
+
+Provide a comprehensive deep-dive explanation for this DevOps interview topic:
+
+Topic/Question: "${item.q}"
+Context: "${item.a}"
+
+Structure your response as:
+🔍 Core Concept (2-3 sentences)
+⚙️ How It Works (step-by-step, 3-4 points)
+💡 Real-World Example (1 concrete scenario)
+⚠️ Common Mistakes (2-3 pitfalls)
+🎯 Interview Tips (1-2 key points)
+
+Keep it practical, concise, and beginner-friendly. Use plain text, no markdown symbols.`}]
+      })
+    });
+    const data = await res.json();
+    const text = data.content.map(c=>c.text||'').join('');
+    lc.textContent = text;
+  } catch(e){
+    lc.textContent = 'Could not load. Please try again.';
+  }
+}
+
+function updateStats(){
+  const qs = filteredQs.length ? filteredQs : allQs;
+  let correct=0, wrong=0;
+  qs.forEach(q => {
+    const s = answeredMap[q.id];
+    if(s){ if(s.score>=7) correct++; else wrong++; }
+  });
+  const rem = qs.length - correct - wrong;
+  document.getElementById('statCorrect').textContent = correct+' correct';
+  document.getElementById('statWrong').textContent = wrong+' wrong';
+  document.getElementById('statPending').textContent = rem+' remaining';
+}
+
+function updateProgress(){
+  const total = allQs.length;
+  const done = Object.keys(answeredMap).length;
+  const pct = total ? Math.round(done/total*100) : 0;
+  document.getElementById('progFill').style.width = pct+'%';
+  document.getElementById('progStat').textContent = done+' of '+total+' answered';
+}
+
+// Search
+const searchInput = document.getElementById('searchInput');
+const searchResults = document.getElementById('searchResults');
+
+searchInput.addEventListener('input', () => {
+  const q = searchInput.value.trim().toLowerCase();
+  if(!q){ searchResults.style.display='none'; return; }
+  const matches = allQs.filter(item => item.q.toLowerCase().includes(q)).slice(0,12);
+  if(!matches.length){
+    searchResults.innerHTML='<div class="no-results">No questions found</div>';
+  } else {
+    searchResults.innerHTML = matches.map(item => `
+      <div class="search-result-item" onclick="jumpTo('${item.id}','${item.topic}')">
+        <div class="sri-topic">${item.topic}</div>
+        <div class="sri-q">${highlight(item.q, q)}</div>
+      </div>`).join('');
+  }
+  searchResults.style.display='block';
+});
+
+function highlight(text, query){
+  const idx = text.toLowerCase().indexOf(query);
+  if(idx<0) return escHtml(text);
+  return escHtml(text.slice(0,idx))+'<mark>'+escHtml(text.slice(idx,idx+query.length))+'</mark>'+escHtml(text.slice(idx+query.length));
+}
+
+function jumpTo(id, topic){
+  searchResults.style.display='none';
+  searchInput.value='';
+  if(currentTopic !== 'All' && currentTopic !== topic){
+    currentTopic = topic;
+    renderSidebar();
+    renderQuestions();
+  } else if(currentTopic === 'All'){
+    renderQuestions();
+  }
+  setTimeout(()=>{
+    const card = document.getElementById('card_'+id);
+    if(card){ card.scrollIntoView({behavior:'smooth',block:'center'}); card.classList.add('open'); }
+  }, 100);
+}
+
+document.addEventListener('click', e => {
+  if(!document.getElementById('searchWrap').contains(e.target)){
+    searchResults.style.display='none';
+  }
+});
+
+// Init
+buildAllQs();
+renderSidebar();
+renderQuestions();
+updateProgress();
+</script>
+</body>
+</html>
